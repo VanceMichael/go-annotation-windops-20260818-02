@@ -21,9 +21,14 @@ func EvaluateWeatherWindowDoesNotOverlap(ctx Context) (Result, error) {
 		if !existingStart.Before(existingEnd) {
 			continue
 		}
-		startsInside := ctx.StartsAt.After(existingStart)
-		endsInside := ctx.EndsAt.Before(existingEnd)
-		if startsInside && endsInside {
+		overlapStart, overlapEnd := ctx.StartsAt, ctx.EndsAt
+		if existingStart.After(overlapStart) {
+			overlapStart = existingStart
+		}
+		if existingEnd.Before(overlapEnd) {
+			overlapEnd = existingEnd
+		}
+		if overlapStart.Before(overlapEnd) {
 			conflicts = append(conflicts, ctx.ExistingIDs[i])
 		}
 	}
